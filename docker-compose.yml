@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  crawler:
+    build: .
+    image: git-crawler:latest
+    container_name: git-crawler
+    ports:
+      # Map the monitor server port to the host machine
+      - "8080:8080"
+    volumes:
+      # Map the host machine's configuration file
+      - ./app.config.toml:/app/app.config.toml:ro
+      # Map the host machine's output directory (supports up to 1TB based on host limits)
+      - ./data/output:/app/data
+      # Map the temporary clone directory
+      - ./data/temp:/app/temp_clones
+    environment:
+      - RUST_LOG=info
+      # Optional: Override token from environment instead of config file
+      # - GITHUB_TOKEN=your_token_here
+    restart: unless-stopped

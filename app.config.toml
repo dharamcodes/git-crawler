@@ -1,0 +1,106 @@
+# ─────────────────────────────────────────────────────────────
+# git-crawler — Master Configuration File
+# ─────────────────────────────────────────────────────────────
+
+[crawler]
+# GitHub Personal Access Token.
+# If left empty (""), the crawler falls back to anonymous HTML scraping.
+# Note: Anonymous scraping is very slow and fragile; a token is highly recommended.
+token = ""
+
+# The root directory where extracted source code files will be stored.
+output_dir = "data"
+
+# A scratch directory used for shallow git clones.
+# Cloned repositories are automatically deleted after their source files are extracted.
+temp_dir = "data/temp_clones"
+
+# The programming languages to target.
+# Only files with extensions matching these languages will be extracted.
+active_languages = ["java"]
+
+# ─── API & Core Settings ──────────────────────────────────────
+# GitHub Base URLs (configurable for Enterprise or custom proxies)
+github_api_base_url = "https://api.github.com"
+github_html_base_url = "https://github.com"
+
+# API Pagination Limits
+api_per_page_users = 100
+api_per_page_repos = 30
+
+# Bootstrap Users
+# If the initial seed repository returns no data, the crawler uses these 
+# fallback usernames to prime the social graph.
+bootstrap_users = [
+    "torvalds", "dhh", "wycats", "mislav", "sindresorhus", "spf13", 
+    "tenderlove", "jashkenas", "hadley", "schacon", "antirez", "fabpot", 
+    "dgl", "bmizerany", "kennethreitz", "jeresig", "substack", "mdo", 
+    "nzakas", "addyosmani"
+]
+
+# Stop the crawler after discovering this many unique GitHub users.
+target_users_count = 20000000
+
+# ─── Repository-Level Limits ─────────────────────────────────
+# Skip repositories whose GitHub-reported size exceeds this value (in KB).
+# Prevents wasting time attempting to clone massive repos.
+# Default: 512,000 KB = 500 MB
+max_repo_size_kb = 512000
+
+# Skip a cloned repository if its physical on-disk size exceeds this value (in bytes).
+# This is a fail-safe against deceptive metadata or zip bombs.
+# Default: 524,288,000 = 500 MB
+max_physical_repo_size_bytes = 524288000
+
+# ─── File-Level Limits ───────────────────────────────────────
+# Skip individual source files larger than this size (in bytes).
+# Default: 26,214,400 = 25 MB
+max_file_size_bytes = 26214400
+
+# Maximum number of source files to extract from a single repository.
+# Prevents one giant monorepo from dominating the dataset.
+max_files_per_repo = 1000
+
+# ─── Total Data Limits ───────────────────────────────────────
+# Stop extracting new files if the total size of the output directory 
+# exceeds this value (in GB).
+# Default: 5 GB (Can be configured up to 1TB or more depending on host volume).
+max_total_data_size_gb = 5
+
+# ─── Execution ───────────────────────────────────────────────
+# Number of concurrent worker thread pairs to spawn.
+# Each pair consists of 1 API crawler + 1 Git cloner.
+num_threads = 30
+
+# Optional extra seed repository in "owner/repo" format.
+# Useful to prime the social-graph crawl with a specific niche.
+seed_repo = ""
+
+# Whether to clone repositories and extract files.
+# If false, the crawler only discovers users and repository metadata.
+clone_repos = true
+
+# ─── Logging / Output ────────────────────────────────────────
+[logging]
+# Minimum log level: trace, debug, info, warn, error
+level = "info"
+
+# Log output format: pretty, json
+format = "pretty"
+
+[output]
+# How often (in seconds) to print a progress summary to the console.
+progress_interval_secs = 30
+
+# How many in-memory records to accumulate before flushing to CSV.
+# Lower = more frequent disk writes, higher = better throughput.
+csv_flush_threshold = 10
+
+# ─── Monitor Server ──────────────────────────────────────────
+[monitor]
+# Host interface to bind the monitor server to (0.0.0.0 for Docker)
+host = "0.0.0.0"
+
+# The port on which the crawler will expose its /stats JSON endpoint
+# for the CLI client to connect to.
+port = 8080
